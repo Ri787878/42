@@ -51,7 +51,10 @@ class BasicJsonFSM(BaseModel):
         tokenizer_vocab: dict[str, int],
         function_schemas: dict[str, dict[str, str]],
     ):
-        super().__init__(vocab=tokenizer_vocab, function_schemas=function_schemas)
+        super().__init__(
+            vocab=tokenizer_vocab,
+            function_schemas=function_schemas
+        )
         self.inv_vocab = {
             token_id: token for token, token_id in tokenizer_vocab.items()
         }
