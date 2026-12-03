@@ -23,11 +23,6 @@ int64_t get_time_elapsed_ms(t_codex *cdx)
 	return ((int64_t)(current_time.tv_sec - cdx->start_time.tv_sec) * 1000 + (int64_t)(current_time.tv_nsec - cdx->start_time.tv_nsec) / 1000000);
 }
 
-int64_t convert_to_ms(struct timespec time)
-{
-	return ((int64_t)time.tv_sec * 1000 + time.tv_nsec / 1000000);
-}
-
 int get_realtime_deadline_ms(struct timespec *deadline, long wait_ms)
 {
 	struct timeval now;

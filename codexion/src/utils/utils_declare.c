@@ -30,7 +30,7 @@ t_codex *init_codexion_struct(t_config *configs)
 		return (free(cdx), NULL);
 	}
 	cdx->coordinator_cond_initialized = true;
-	if (clock_gettime(CLOCK_MONOTONIC, &cdx->start_time) != 0 || clock_gettime(CLOCK_MONOTONIC, &cdx->current_time) != 0)
+	if (clock_gettime(CLOCK_MONOTONIC, &cdx->start_time) != 0)
 	{
 		pthread_cond_destroy(&cdx->coordinator_changed);
 		pthread_mutex_destroy(&cdx->coordinator_mutex);
@@ -42,14 +42,8 @@ t_codex *init_codexion_struct(t_config *configs)
 
 void free_codexion_struct(t_codex *cdx)
 {
-	int i;
-
 	if (cdx == NULL)
 		return;
-	i = 0;
-	while (i < cdx->argc && cdx->arguments != NULL)
-		free(cdx->arguments[i++]);
-	free(cdx->arguments);
 	free(cdx->dongles);
 	free(cdx->coders);
 	if (cdx->coordinator_cond_initialized)
@@ -86,7 +80,6 @@ int allocate_arrays(t_codex *cdx)
 		cdx->coders[i].left_dongle = &cdx->dongles[i];
 		cdx->coders[i].right_dongle = (&cdx->dongles[(i + 1) % cdx->config.nb_coders]);
 		cdx->coders[i].state = IDLE;
-		cdx->coders[i].cooldown = 0;
 		cdx->coders[i].tm_lst_compile = 0;
 		i++;
 	}
