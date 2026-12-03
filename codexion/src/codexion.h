@@ -6,7 +6,7 @@
 /*   By: ridias <ridias@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 09:59:22 by ridias            #+#    #+#             */
-/*   Updated: 2026/12/03 16:27:19 by ridias           ###   ########.fr       */
+/*   Updated: 2026/12/03 16:31:18 by ridias           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,9 @@
 # include <sys/time.h>
 # include <stdbool.h>
 # include <inttypes.h>
+
+// Early declarations
+typedef struct codexion_struct t_codex;
 
 // Enum for coder state
 typedef enum e_coder_state
@@ -72,7 +75,7 @@ typedef struct coder_struct
 }	t_coder;
 
 // Project struct
-typedef struct codexion_struct
+struct codexion_struct
 {
 	t_config		config;
 	struct timespec	start_time;
@@ -88,7 +91,7 @@ typedef struct codexion_struct
 
 	t_dongle		*dongles;
 	t_coder			*coders;
-}	t_codex;
+};
 
 // Debug Utils
 void	log_event_locked(t_codex *cdx, int coder_id,

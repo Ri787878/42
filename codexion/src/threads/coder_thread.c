@@ -6,7 +6,7 @@
 /*   By: ridias <ridias@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 09:58:50 by ridias            #+#    #+#             */
-/*   Updated: 2026/12/03 16:20:59 by ridias           ###   ########.fr       */
+/*   Updated: 2026/12/03 16:32:29 by ridias           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,7 @@ static int	dongles_ready(t_coder *coder, int64_t elapsed)
 
 static int	acquire_dongles(t_coder *coder)
 {
-	t_codex			cdx;
+	t_codex			*cdx;
 	struct timespec	deadline;
 	t_coder			*next;
 	int64_t			elapsed;

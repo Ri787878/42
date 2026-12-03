@@ -6,7 +6,7 @@
 /*   By: ridias <ridias@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 09:58:54 by ridias            #+#    #+#             */
-/*   Updated: 2026/12/03 16:22:21 by ridias           ###   ########.fr       */
+/*   Updated: 2026/12/03 16:31:35 by ridias           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ void	*mont_thr_fn(void *arg)
 	int				burned_out;
 	int				result;
 
-	cdx = (t *) arg;
+	cdx = (t_codex *) arg;
 	result = pthread_mutex_lock(&cdx->coordinator_mutex);
 	if (result != 0)
 	{
