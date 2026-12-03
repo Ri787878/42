@@ -25,3 +25,9 @@ void	log_event_locked(t_codex *cdx, int coder_id,
 	}
 	printf("%" PRIi64 " %d %s\n", elapsed, coder_id, message);
 }
+
+int	print_to_stderr(const char *msg)
+{
+	fprintf(stderr, "Error: %s\n", msg);
+	return (-1);
+}

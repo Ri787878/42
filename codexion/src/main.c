@@ -33,5 +33,6 @@ int	main(int argc, char **argv)
 		free_codexion_struct(cdx);
 		return (result);
 	}
-	return (codexion(cdx));
+	result = codexion(cdx);
+	return (result < 0);
 }
