@@ -6,13 +6,13 @@
 /*   By: ridias <ridias@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 09:57:56 by ridias            #+#    #+#             */
-/*   Updated: 2026/11/25 09:57:57 by ridias           ###   ########.fr       */
+/*   Updated: 2026/12/03 12:12:16 by ridias           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../codexion.h"
 
-//void	print_struct(struct codexion_struct *cdx)
+// void	print_struct(t_codex *cdx)
 //{
 //	int	i;
 
@@ -50,15 +50,16 @@
 //	printf("\n\nElapsed time %" PRIi64 "\n", get_time_elapsed_ms(cdx));
 //}if
 
-void	log_event_locked(struct codexion_struct *cdx, int coder_id,
-		const char *message){
-	int64_t	elapsed;
+void log_event_locked(t_codex *cdx, int coder_id,
+					  const char *message)
+{
+	int64_t elapsed;
 
 	elapsed = get_time_elapsed_ms(cdx);
 	if (elapsed < 0)
 	{
 		fprintf(stderr, "log: failed to read elapsed time\n");
-		return ;
+		return;
 	}
 	printf("%" PRIi64 " %d %s\n", elapsed, coder_id, message);
 }
