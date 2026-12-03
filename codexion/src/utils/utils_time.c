@@ -6,26 +6,31 @@
 /*   By: ridias <ridias@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 09:59:16 by ridias            #+#    #+#             */
-/*   Updated: 2026/12/03 12:12:16 by ridias           ###   ########.fr       */
+/*   Updated: 2026/12/03 16:07:19 by ridias           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../codexion.h"
 
-int64_t get_time_elapsed_ms(t_codex *cdx)
+int64_t	get_time_elapsed_ms(t_codex *cdx)
 {
-	struct timespec current_time;
+	struct timespec	current_time;
+	int64_t			elapsed_ms;
 
 	if (cdx == NULL)
 		return (-1);
 	if (clock_gettime(CLOCK_MONOTONIC, &current_time) != 0)
 		return (-1);
-	return ((int64_t)(current_time.tv_sec - cdx->start_time.tv_sec) * 1000 + (int64_t)(current_time.tv_nsec - cdx->start_time.tv_nsec) / 1000000);
+	elapsed_ms = (int64_t)(current_time.tv_sec
+			- cdx->start_time.tv_sec) * 1000;
+	elapsed_ms += (int64_t)(current_time.tv_nsec
+			- cdx->start_time.tv_nsec) / 1000000;
+	return (elapsed_ms);
 }
 
-int get_realtime_deadline_ms(struct timespec *deadline, long wait_ms)
+int	get_realtime_deadline_ms(struct timespec *deadline, long wait_ms)
 {
-	struct timeval now;
+	struct timeval	now;
 
 	if (deadline == NULL || wait_ms < 0 || gettimeofday(&now, NULL) != 0)
 		return (-1);

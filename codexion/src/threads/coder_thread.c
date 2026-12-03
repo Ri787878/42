@@ -6,7 +6,7 @@
 /*   By: ridias <ridias@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 09:58:50 by ridias            #+#    #+#             */
-/*   Updated: 2026/12/03 15:43:12 by ridias           ###   ########.fr       */
+/*   Updated: 2026/12/03 16:20:59 by ridias           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,18 +57,19 @@ static int	dongles_ready(t_coder *coder, int64_t elapsed)
 		return (0);
 	if (coder->left_dongle->in_use || coder->right_dongle->in_use)
 		return (0);
-	return (coder->left_dongle->available_at_ms <= elapsed && coder->right_dongle->available_at_ms <= elapsed);
+	return (coder->left_dongle->available_at_ms <= elapsed
+		&& coder->right_dongle->available_at_ms <= elapsed);
 }
 
-static int acquire_dongles(t_coder *coder)
+static int	acquire_dongles(t_coder *coder)
 {
-	struct codexion_struct *cdx;
-	struct timespec deadline;
-	t_coder *next;
-	int64_t elapsed;
-	int64_t ready_at;
-	int result;
-	long wait_ms;
+	t_codex			cdx;
+	struct timespec	deadline;
+	t_coder			*next;
+	int64_t			elapsed;
+	int64_t			ready_at;
+	int				result;
+	long			wait_ms;
 
 	cdx = coder->cdx;
 	result = pthread_mutex_lock(&cdx->coordinator_mutex);
@@ -86,9 +87,9 @@ static int acquire_dongles(t_coder *coder)
 		if (elapsed < 0)
 		{
 			fprintf(stderr, "coder %d: failed to read elapsed time\n",
-					coder->id);
+				coder->id);
 			stop_locked(cdx);
-			break;
+			break ;
 		}
 		if (next == coder && dongles_ready(coder, elapsed))
 		{
@@ -113,35 +114,35 @@ static int acquire_dongles(t_coder *coder)
 			if (get_realtime_deadline_ms(&deadline, wait_ms) != 0)
 			{
 				fprintf(stderr, "coder %d: failed to get wait deadline\n",
-						coder->id);
+					coder->id);
 				stop_locked(cdx);
-				break;
+				break ;
 			}
 			result = pthread_cond_timedwait(&cdx->coordinator_changed,
-											&cdx->coordinator_mutex, &deadline);
+					&cdx->coordinator_mutex, &deadline);
 		}
 		else
 			result = pthread_cond_wait(&cdx->coordinator_changed,
-									   &cdx->coordinator_mutex);
+					&cdx->coordinator_mutex);
 		if (result != 0 && result != ETIMEDOUT)
 		{
 			fprintf(stderr, "coder %d: failed while waiting for dongles\n",
-					coder->id);
+				coder->id);
 			stop_locked(cdx);
-			break;
+			break ;
 		}
 	}
 	pthread_mutex_unlock(&cdx->coordinator_mutex);
 	return (0);
 }
 
-static int wait_for_duration(t_codex *cdx, long duration_ms)
+static int	wait_for_duration(t_codex *cdx, long duration_ms)
 {
-	struct timespec deadline;
-	int64_t start;
-	int64_t elapsed;
-	int64_t remaining;
-	int result;
+	struct timespec	deadline;
+	int64_t			start;
+	int64_t			elapsed;
+	int64_t			remaining;
+	int				result;
 
 	result = pthread_mutex_lock(&cdx->coordinator_mutex);
 	if (result != 0)
@@ -164,7 +165,7 @@ static int wait_for_duration(t_codex *cdx, long duration_ms)
 		{
 			fprintf(stderr, "coder: failed to read elapsed time\n");
 			stop_locked(cdx);
-			break;
+			break ;
 		}
 		remaining = duration_ms - (elapsed - start);
 		if (remaining <= 0)
@@ -176,24 +177,24 @@ static int wait_for_duration(t_codex *cdx, long duration_ms)
 		{
 			fprintf(stderr, "coder: failed to get action deadline\n");
 			stop_locked(cdx);
-			break;
+			break ;
 		}
 		result = pthread_cond_timedwait(&cdx->coordinator_changed,
-										&cdx->coordinator_mutex, &deadline);
+				&cdx->coordinator_mutex, &deadline);
 		if (result != 0 && result != ETIMEDOUT)
 		{
 			fprintf(stderr, "coder: failed while waiting for action\n");
 			stop_locked(cdx);
-			break;
+			break ;
 		}
 	}
 	pthread_mutex_unlock(&cdx->coordinator_mutex);
 	return (0);
 }
 
-static int all_coders_done(t_codex *cdx)
+static int	all_coders_done(t_codex *cdx)
 {
-	int i;
+	int	i;
 
 	i = 0;
 	while (i < cdx->config.nb_coders)
@@ -205,10 +206,10 @@ static int all_coders_done(t_codex *cdx)
 	return (1);
 }
 
-static int set_coder_state(t_coder *coder, t_coder_state state)
+static int	set_coder_state(t_coder *coder, t_coder_state state)
 {
-	struct codexion_struct *cdx;
-	int result;
+	t_codex	*cdx;
+	int		result;
 
 	cdx = coder->cdx;
 	result = pthread_mutex_lock(&cdx->coordinator_mutex);
@@ -230,13 +231,13 @@ static int set_coder_state(t_coder *coder, t_coder_state state)
 	return (1);
 }
 
-void *coder_thr_fn(void *arg)
+void	*coder_thr_fn(void *arg)
 {
-	t_coder *coder;
-	struct codexion_struct *cdx;
-	int64_t elapsed;
-	int compile_finished;
-	int result;
+	t_codex	*cdx;
+	t_coder	*coder;
+	int64_t	elapsed;
+	int		compile_finished;
+	int		result;
 
 	coder = (t_coder *)arg;
 	cdx = coder->cdx;
@@ -247,7 +248,7 @@ void *coder_thr_fn(void *arg)
 		if (result != 0)
 		{
 			fprintf(stderr, "coder %d: failed to lock coordinator\n",
-					coder->id);
+				coder->id);
 			return (NULL);
 		}
 		elapsed = get_time_elapsed_ms(cdx);
@@ -279,9 +280,9 @@ void *coder_thr_fn(void *arg)
 		result = !cdx->stop_requested && compile_finished > 0 && coder->state == DEBUGGING;
 		pthread_mutex_unlock(&cdx->coordinator_mutex);
 		if (!result)
-			break;
+			break ;
 		if (!wait_for_duration(cdx, cdx->config.tm_debug) || !set_coder_state(coder, REFACTORING) || !wait_for_duration(cdx, cdx->config.tm_refactor) || !set_coder_state(coder, IDLE))
-			break;
+			break ;
 	}
 	return (NULL);
 }

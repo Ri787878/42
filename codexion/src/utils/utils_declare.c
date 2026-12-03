@@ -6,15 +6,15 @@
 /*   By: ridias <ridias@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 09:57:51 by ridias            #+#    #+#             */
-/*   Updated: 2026/12/03 12:23:41 by ridias           ###   ########.fr       */
+/*   Updated: 2026/12/03 16:04:14 by ridias           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../codexion.h"
 
-t_codex *init_codexion_struct(t_config *configs)
+t_codex	*init_codexion_struct(t_config *configs)
 {
-	t_codex *cdx;
+	t_codex	*cdx;
 
 	cdx = malloc(sizeof(*cdx));
 	if (!cdx || configs == NULL)
@@ -40,10 +40,10 @@ t_codex *init_codexion_struct(t_config *configs)
 	return (cdx);
 }
 
-void free_codexion_struct(t_codex *cdx)
+void	free_codexion_struct(t_codex *cdx)
 {
 	if (cdx == NULL)
-		return;
+		return ;
 	free(cdx->dongles);
 	free(cdx->coders);
 	if (cdx->coordinator_cond_initialized)
@@ -53,9 +53,9 @@ void free_codexion_struct(t_codex *cdx)
 	free(cdx);
 }
 
-int allocate_arrays(t_codex *cdx)
+int	allocate_arrays(t_codex *cdx)
 {
-	int i;
+	int	i;
 
 	i = 0;
 	cdx->dongles = malloc(cdx->config.nb_coders * sizeof(*cdx->dongles));
@@ -69,16 +69,17 @@ int allocate_arrays(t_codex *cdx)
 		return (-31);
 	}
 	memset(cdx->dongles, 0,
-		   cdx->config.nb_coders * sizeof(*cdx->dongles));
+		cdx->config.nb_coders * sizeof(*cdx->dongles));
 	memset(cdx->coders, 0,
-		   cdx->config.nb_coders * sizeof(*cdx->coders));
+		cdx->config.nb_coders * sizeof(*cdx->coders));
 	while (i < cdx->config.nb_coders)
 	{
 		cdx->dongles[i].id = i + 1;
 		cdx->coders[i].id = i + 1;
 		cdx->coders[i].cdx = cdx;
 		cdx->coders[i].left_dongle = &cdx->dongles[i];
-		cdx->coders[i].right_dongle = (&cdx->dongles[(i + 1) % cdx->config.nb_coders]);
+		cdx->coders[i].right_dongle = (
+				&cdx->dongles[(i + 1) % cdx->config.nb_coders]);
 		cdx->coders[i].state = IDLE;
 		cdx->coders[i].tm_lst_compile = 0;
 		i++;
@@ -87,7 +88,7 @@ int allocate_arrays(t_codex *cdx)
 	while (i < cdx->config.nb_coders)
 	{
 		if (pthread_create(&cdx->coders[i].thread, NULL, coder_thr_fn,
-						   &cdx->coders[i]) != 0)
+				&cdx->coders[i]) != 0)
 		{
 			pthread_mutex_lock(&cdx->coordinator_mutex);
 			cdx->stop_requested = true;
@@ -95,7 +96,7 @@ int allocate_arrays(t_codex *cdx)
 			pthread_mutex_unlock(&cdx->coordinator_mutex);
 			while (cdx->coder_threads_started > 0)
 				pthread_join(cdx->coders[--cdx->coder_threads_started].thread,
-							 NULL);
+					NULL);
 			return (-34);
 		}
 		cdx->coder_threads_started++;
@@ -104,7 +105,7 @@ int allocate_arrays(t_codex *cdx)
 	return (1);
 }
 
-int print_to_stderr(const char *msg)
+int	print_to_stderr(const char *msg)
 {
 	fprintf(stderr, "Error: %s\n", msg);
 	return (-1);

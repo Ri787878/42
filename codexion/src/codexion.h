@@ -6,22 +6,22 @@
 /*   By: ridias <ridias@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 09:59:22 by ridias            #+#    #+#             */
-/*   Updated: 2026/12/03 13:39:49 by ridias           ###   ########.fr       */
+/*   Updated: 2026/12/03 16:27:19 by ridias           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef CODEXION_H
-#define CODEXION_H
+# define CODEXION_H
 
-#include <stdlib.h>
-#include <stdio.h>
-#include <stdint.h>
-#include <string.h>
-#include <pthread.h>
-#include <time.h>
-#include <sys/time.h>
-#include <stdbool.h>
-#include <inttypes.h>
+# include <stdlib.h>
+# include <stdio.h>
+# include <stdint.h>
+# include <string.h>
+# include <pthread.h>
+# include <time.h>
+# include <sys/time.h>
+# include <stdbool.h>
+# include <inttypes.h>
 
 // Enum for coder state
 typedef enum e_coder_state
@@ -32,89 +32,88 @@ typedef enum e_coder_state
 	DEBUGGING,
 	REFACTORING,
 	DONE
-} t_coder_state;
+}	t_coder_state;
 
 // Configs Struct
 typedef struct s_config
 {
-	int nb_coders;
-	long tm_burnout;
-	long tm_compile;
-	long tm_debug;
-	long tm_refactor;
-	long nb_compiles_required;
-	long dongle_cooldown;
-	bool edf;
-} t_config;
+	int		nb_coders;
+	long	tm_burnout;
+	long	tm_compile;
+	long	tm_debug;
+	long	tm_refactor;
+	long	nb_compiles_required;
+	long	dongle_cooldown;
+	bool	edf;
+}	t_config;
 
 // Dongle Struct
 typedef struct dongle_struct
 {
-	long int id;
-	bool in_use;
-	int64_t available_at_ms;
+	long int	id;
+	bool		in_use;
+	int64_t		available_at_ms;
 
-} t_dongle;
+}	t_dongle;
 
 // Coder Struct
 typedef struct coder_struct
 {
-	int id;
-	pthread_t thread;
-	struct codexion_struct *cdx;
-	t_dongle *left_dongle;
-	t_dongle *right_dongle;
-	t_coder_state state;
-	long int tm_lst_compile;
-	long int compile_count;
-	int64_t request_sequence;
+	int				id;
+	pthread_t		thread;
+	t_codex			*cdx;
+	t_dongle		*left_dongle;
+	t_dongle		*right_dongle;
+	t_coder_state	state;
+	long int		tm_lst_compile;
+	long int		compile_count;
+	int64_t			request_sequence;
 
-} t_coder;
+}	t_coder;
 
 // Project struct
 typedef struct codexion_struct
 {
-	// System variables
-	t_config config;
-	struct timespec start_time;
+	t_config		config;
+	struct timespec	start_time;
 	// Threads
-	pthread_t monitor_thread;
-	pthread_mutex_t coordinator_mutex;
-	pthread_cond_t coordinator_changed;
-	bool coordinator_mutex_initialized;
-	bool coordinator_cond_initialized;
-	bool stop_requested;
-	int coder_threads_started;
-	int64_t next_request_sequence;
-	// Arrays
-	t_dongle *dongles;
-	t_coder *coders;
-} t_codex;
+	pthread_t		monitor_thread;
+	pthread_mutex_t	coordinator_mutex;
+	pthread_cond_t	coordinator_changed;
+	bool			coordinator_mutex_initialized;
+	bool			coordinator_cond_initialized;
+	bool			stop_requested;
+	int				coder_threads_started;
+	int64_t			next_request_sequence;
+
+	t_dongle		*dongles;
+	t_coder			*coders;
+}	t_codex;
 
 // Debug Utils
-void log_event_locked(t_codex *cdx, int coder_id,
-					  const char *message);
+void	log_event_locked(t_codex *cdx, int coder_id,
+			const char *message);
 
 // Time Utils
-int64_t get_time_elapsed_ms(t_codex *cdx);
-int get_realtime_deadline_ms(struct timespec *deadline, long wait_ms);
+int64_t	get_time_elapsed_ms(t_codex *cdx);
+int		get_realtime_deadline_ms(struct timespec *deadline, long wait_ms);
 
 // Declare Utils
-struct codexion_struct *init_codexion_struct(t_config *configs);
-void free_codexion_struct(t_codex *cdx);
-int allocate_arrays(t_codex *cdx);
-int print_to_stderr(const char *msg);
+t_codex	*init_codexion_struct(t_config *configs);
+void	free_codexion_struct(t_codex *cdx);
+int		allocate_arrays(t_codex *cdx);
+int		print_to_stderr(const char *msg);
 
 // Parcer
-int parse_arguments(char **argv, t_config *configs);
+int		parse_arguments(char **argv, t_config *configs);
 
 // Codexion main function
-int codexion(t_codex *cdx);
+int		codexion(t_codex *cdx);
 
 // Monitoring Threads
-void *mont_thr_fn(void *arg);
+void	*mont_thr_fn(void *arg);
 
 // Coder Threads
-void *coder_thr_fn(void *arg);
+void	*coder_thr_fn(void *arg);
 
 #endif
