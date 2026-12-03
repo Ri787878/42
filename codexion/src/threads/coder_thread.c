@@ -6,7 +6,7 @@
 /*   By: ridias <ridias@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 09:58:50 by ridias            #+#    #+#             */
-/*   Updated: 2026/12/03 12:12:16 by ridias           ###   ########.fr       */
+/*   Updated: 2026/12/03 15:43:12 by ridias           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,13 +14,14 @@
 
 #include <errno.h>
 
-static void stop_locked(t_codex *cdx)
+static void	stop_locked(t_codex *cdx)
 {
 	cdx->stop_requested = true;
 	pthread_cond_broadcast(&cdx->coordinator_changed);
 }
 
-static int candidate_precedes(t_codex *cdx, t_coder *candidate, t_coder *best)
+static int	candidate_precedes(t_codex *cdx, t_coder *candidate,
+		t_coder *best)
 {
 	if (!cdx->config.edf)
 		return (candidate->request_sequence < best->request_sequence);
@@ -29,11 +30,11 @@ static int candidate_precedes(t_codex *cdx, t_coder *candidate, t_coder *best)
 	return (candidate->request_sequence < best->request_sequence);
 }
 
-static t_coder *next_waiting_coder(t_codex *cdx)
+static t_coder	*next_waiting_coder(t_codex *cdx)
 {
-	t_coder *best;
-	t_coder *candidate;
-	int i;
+	t_coder	*best;
+	t_coder	*candidate;
+	int		i;
 
 	best = NULL;
 	i = 0;
@@ -50,7 +51,7 @@ static t_coder *next_waiting_coder(t_codex *cdx)
 	return (best);
 }
 
-static int dongles_ready(t_coder *coder, int64_t elapsed)
+static int	dongles_ready(t_coder *coder, int64_t elapsed)
 {
 	if (coder->left_dongle == coder->right_dongle)
 		return (0);

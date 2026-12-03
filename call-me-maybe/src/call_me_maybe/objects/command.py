@@ -43,7 +43,7 @@ class Command(BaseModel):
     input_filepath: str = Field(
         default="data/input/function_calling_tests.json")
     output_filepath: str = Field(
-        default="data/output/function_calling_results.json")
+        default="data/output/function_calls.json")
 
     @model_validator(mode="after")
     def validate_files(self) -> "Command":
