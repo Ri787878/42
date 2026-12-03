@@ -24,7 +24,7 @@
 # include <inttypes.h>
 
 // Early declarations
-typedef struct codexion_struct t_codex;
+typedef struct s_codexion	t_codex;
 
 // Enum for coder state
 typedef enum e_coder_state
@@ -51,7 +51,7 @@ typedef struct s_config
 }	t_config;
 
 // Dongle Struct
-typedef struct dongle_struct
+typedef struct s_dongle
 {
 	long int	id;
 	bool		in_use;
@@ -60,7 +60,7 @@ typedef struct dongle_struct
 }	t_dongle;
 
 // Coder Struct
-typedef struct coder_struct
+typedef struct s_coder
 {
 	int				id;
 	pthread_t		thread;
@@ -75,7 +75,7 @@ typedef struct coder_struct
 }	t_coder;
 
 // Project struct
-struct codexion_struct
+struct s_codexion
 {
 	t_config		config;
 	struct timespec	start_time;
@@ -118,5 +118,11 @@ void	*mont_thr_fn(void *arg);
 
 // Coder Threads
 void	*coder_thr_fn(void *arg);
+void	stop_locked(t_codex *cdx);
+t_coder	*next_waiting_coder(t_codex *cdx);
+int		dongles_ready(t_coder *coder, int64_t elapsed);
+int		acquire_dongles(t_coder *coder);
+int		finish_compile(t_coder *coder, int compile_finished);
+int		wait_for_duration(t_codex *cdx, long duration_ms);
 
 #endif

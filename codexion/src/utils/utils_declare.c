@@ -53,25 +53,15 @@ void	free_codexion_struct(t_codex *cdx)
 	free(cdx);
 }
 
-int	allocate_arrays(t_codex *cdx)
+static void	initialize_arrays(t_codex *cdx)
 {
 	int	i;
 
-	i = 0;
-	cdx->dongles = malloc(cdx->config.nb_coders * sizeof(*cdx->dongles));
-	cdx->coders = malloc(cdx->config.nb_coders * sizeof(*cdx->coders));
-	if (cdx->dongles == NULL || cdx->coders == NULL)
-	{
-		free(cdx->dongles);
-		free(cdx->coders);
-		cdx->dongles = NULL;
-		cdx->coders = NULL;
-		return (-31);
-	}
 	memset(cdx->dongles, 0,
 		cdx->config.nb_coders * sizeof(*cdx->dongles));
 	memset(cdx->coders, 0,
 		cdx->config.nb_coders * sizeof(*cdx->coders));
+	i = 0;
 	while (i < cdx->config.nb_coders)
 	{
 		cdx->dongles[i].id = i + 1;
@@ -84,6 +74,12 @@ int	allocate_arrays(t_codex *cdx)
 		cdx->coders[i].tm_lst_compile = 0;
 		i++;
 	}
+}
+
+static int	start_coder_threads(t_codex *cdx)
+{
+	int	i;
+
 	i = 0;
 	while (i < cdx->config.nb_coders)
 	{
@@ -105,8 +101,18 @@ int	allocate_arrays(t_codex *cdx)
 	return (1);
 }
 
-int	print_to_stderr(const char *msg)
+int	allocate_arrays(t_codex *cdx)
 {
-	fprintf(stderr, "Error: %s\n", msg);
-	return (-1);
+	cdx->dongles = malloc(cdx->config.nb_coders * sizeof(*cdx->dongles));
+	cdx->coders = malloc(cdx->config.nb_coders * sizeof(*cdx->coders));
+	if (cdx->dongles == NULL || cdx->coders == NULL)
+	{
+		free(cdx->dongles);
+		free(cdx->coders);
+		cdx->dongles = NULL;
+		cdx->coders = NULL;
+		return (-31);
+	}
+	initialize_arrays(cdx);
+	return (start_coder_threads(cdx));
 }

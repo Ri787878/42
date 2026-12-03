@@ -1,7 +1,8 @@
 NAME = codexion.a
 
 CC = cc
-CFLAGS = -Wall -Wextra -Werror -lpthread
+CFLAGS = -Wall -Wextra -Werror
+LDLIBS = -lpthread
 AR = ar rcs
 RM = rm -f
 
@@ -11,6 +12,10 @@ CORE_SRCS =	src/codexion.c \
 		src/utils/utils_declare.c \
 		src/utils/utils_time.c \
 		src/threads/monitor_thread.c \
+		src/threads/coder_scheduler.c \
+		src/threads/coder_acquire.c \
+		src/threads/coder_finish.c \
+		src/threads/coder_wait.c \
 		src/threads/coder_thread.c
 
 SRCS = src/main.c $(CORE_SRCS)
@@ -31,13 +36,21 @@ $(NAME): $(OBJECTS)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 tester: $(TEST_OBJECTS)
-	$(CC) -w -o tester_exec $(TEST_OBJECTS)
+	$(CC) -w -o tester_exec $(TEST_OBJECTS) $(LDLIBS)
 
-test: tester
+codexion: $(SRCS)
+	$(CC) $(CFLAGS) -o $@ $(SRCS) $(LDLIBS)
+
+test: tester cli-test
 	./tester_exec
 
-run: $(NAME)
-	$(CC) -w -o codexion $(NAME)
+cli-test: codexion
+	sh tester/test_cli.sh
+
+valgrind-test: codexion
+	sh tester/test_cli.sh valgrind
+
+run: codexion
 	./codexion
 
 clean:
@@ -48,5 +61,5 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re codexion run tester test
+.PHONY: all clean fclean re codexion run tester test cli-test valgrind-test
 

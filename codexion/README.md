@@ -31,6 +31,17 @@ The simulation stops once one of the following is reached:
 ### Dongle Cooldown
 A dongle’s cooldown starts at 0 and is applied after its used.
 
+## Testing
+Run the API and command-line tests with:
+
+	- `make -C codexion test`
+
+Run the command-line scenarios under Valgrind with:
+
+	- `make -C codexion valgrind-test`
+
+The Valgrind target requires `valgrind` to be installed.
+
 # References:
 	- https://man7.org/linux/man-pages/man3/pthread_create.3.html
 	- https://www.geeksforgeeks.org/c/multithreading-in-c/
