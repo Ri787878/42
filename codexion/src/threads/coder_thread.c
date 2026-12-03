@@ -20,6 +20,16 @@ static void	stop_locked(t_codex *cdx)
 	pthread_cond_broadcast(&cdx->coordinator_changed);
 }
 
+static int	candidate_precedes(t_codex *cdx, t_coder *candidate,
+		t_coder *best)
+{
+	if (!cdx->config.edf)
+		return (candidate->request_sequence < best->request_sequence);
+	if (candidate->tm_lst_compile != best->tm_lst_compile)
+		return (candidate->tm_lst_compile < best->tm_lst_compile);
+	return (candidate->request_sequence < best->request_sequence);
+}
+
 static t_coder	*next_waiting_coder(t_codex *cdx)
 {
 	t_coder	*best;
@@ -33,7 +43,7 @@ static t_coder	*next_waiting_coder(t_codex *cdx)
 		candidate = &cdx->coders[i];
 		if (candidate->state == WAITING)
 		{
-			if (best == NULL || (cdx->config.scheduler == FIFO && candidate->request_sequence < best->request_sequence) || (cdx->config.scheduler == EDF && (candidate->tm_lst_compile < best->tm_lst_compile || (candidate->tm_lst_compile == best->tm_lst_compile && candidate->request_sequence < best->request_sequence))))
+			if (best == NULL || candidate_precedes(cdx, candidate, best))
 				best = candidate;
 		}
 		i++;

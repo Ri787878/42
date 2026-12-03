@@ -2,6 +2,29 @@
 #include <assert.h>
 #include <unistd.h>
 
+static int	run_codexion(int argc, char **arguments)
+{
+	t_config	config;
+	t_codex		*cdx;
+	int			result;
+
+	if (argc != 9)
+		return (print_to_stderr("[ERROR] expected 8 arguments."));
+	result = parse_arguments(arguments, &config);
+	if (result < 0)
+		return (result);
+	cdx = init_codexion_struct(&config);
+	if (cdx == NULL)
+		return (-30);
+	result = allocate_arrays(cdx);
+	if (result < 0)
+	{
+		free_codexion_struct(cdx);
+		return (result);
+	}
+	return (codexion(cdx));
+}
+
 static int	run_and_capture(char **arguments, char *output, size_t output_size)
 {
 	FILE	*capture;
@@ -15,7 +38,7 @@ static int	run_and_capture(char **arguments, char *output, size_t output_size)
 	saved_stdout = dup(STDOUT_FILENO);
 	assert(saved_stdout >= 0);
 	assert(dup2(fileno(capture), STDOUT_FILENO) >= 0);
-	result = codexion(9, arguments);
+	result = run_codexion(9, arguments);
 	fflush(stdout);
 	assert(dup2(saved_stdout, STDOUT_FILENO) >= 0);
 	close(saved_stdout);
@@ -121,8 +144,8 @@ void	test_codexion_argument_types()
 	char *empty_pointer[9] = { "codexion", "", "10", "100", "200", "50", "30", "10", "fifo" };
 	char *empty_string[9] = { "codexion", " ", "10", "100", "200", "50", "30", "10", "fifo" };
 
-	assert(codexion(9, empty_pointer) < 0);
-    assert(codexion(9, empty_string) < 0);
+	assert(run_codexion(9, empty_pointer) < 0);
+    assert(run_codexion(9, empty_string) < 0);
 
 	// Array of invalid type representations to test against
     char *invalid_types[] = {
@@ -156,9 +179,9 @@ void	test_codexion_argument_types()
 
             // 3. Assert that codexion correctly identifies it and returns -2
             if (pos == 8)
-                assert(codexion(9, test_argv) < 0);
+                assert(run_codexion(9, test_argv) < 0);
             else
-                assert(codexion(9, test_argv) < 0);
+                assert(run_codexion(9, test_argv) < 0);
         }
     }
 }
@@ -172,10 +195,10 @@ void test_codexion_argument_quantities(void) {
     while (i < 1000)
         too_many_args[i++] = "extra";
     too_many_args[10] = NULL;
-    assert(codexion(10, too_many_args) < 0);
+    assert(run_codexion(10, too_many_args) < 0);
     too_many_args[10] = "extra";
     too_many_args[1000] = NULL;
-    assert(codexion(1000, too_many_args) < 0);
+    assert(run_codexion(1000, too_many_args) < 0);
 }
 
 void test_codexion_argument_ranges(void){
@@ -188,27 +211,27 @@ void test_codexion_argument_ranges(void){
 	for (pos = 0; pos < 9; pos++)
 		test_args[pos] = base_args[pos];
 	test_args[1] = "0";
-	assert(codexion(9, test_args) < 0);
+	assert(run_codexion(9, test_args) < 0);
 
 	for (pos = 1; pos <= 7; pos++) {
 		test_args[pos] = "-1";
-		assert(codexion(9, test_args) < 0);
+		assert(run_codexion(9, test_args) < 0);
 		test_args[pos] = base_args[pos];
 	}
 
 	for (pos = 1; pos <= 7; pos++)
 		test_args[pos] = "0";
 	test_args[1] = "1";
-	assert(codexion(9, test_args) > 0);
+	assert(run_codexion(9, test_args) > 0);
 
 	test_args[8] = "round_robin";
-	assert(codexion(9, test_args) < 0);
+	assert(run_codexion(9, test_args) < 0);
 	test_args[8] = "FIFO";
-	assert(codexion(9, test_args) < 0);
+	assert(run_codexion(9, test_args) < 0);
 	test_args[8] = "";
-	assert(codexion(9, test_args) < 0);
+	assert(run_codexion(9, test_args) < 0);
 	test_args[8] = "edf";
-	assert(codexion(9, test_args) > 0);
+	assert(run_codexion(9, test_args) > 0);
 }
 
 void	test_parcer()

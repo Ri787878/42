@@ -15,12 +15,11 @@
 #include <limits.h>
 
 static int	parse_number(const char *arg, long *number);
-static int	set_config(t_config *config, long *numbers, t_scheduler scheduler);
+static int	set_config(t_config *config, long *numbers, const char *scheduler);
 
 int	parse_arguments(char **argv, t_config *config)
 {
 	long		numbers[7];
-	t_scheduler	scheduler;
 	int			i;
 
 	if (argv == NULL || config == NULL || argv[8] == NULL)
@@ -37,13 +36,9 @@ int	parse_arguments(char **argv, t_config *config)
 					"[ERROR] Numeric argument is out of range."));
 		i++;
 	}
-	if (strcmp(argv[8], "fifo") == 0)
-		scheduler = FIFO;
-	else if (strcmp(argv[8], "edf") == 0)
-		scheduler = EDF;
-	else
+	if (strcmp(argv[8], "fifo") != 0 && strcmp(argv[8], "edf") != 0)
 		return (print_to_stderr("[ERROR] Scheduler must be fifo or edf."));
-	return (set_config(config, numbers, scheduler));
+	return (set_config(config, numbers, argv[8]));
 }
 
 static int	parse_number(const char *arg, long *number)
@@ -68,7 +63,7 @@ static int	parse_number(const char *arg, long *number)
 	return (1);
 }
 
-static int	set_config(t_config *config, long *numbers, t_scheduler scheduler)
+static int	set_config(t_config *config, long *numbers, const char *scheduler)
 {
 	config->nb_coders = (int)numbers[0];
 	config->tm_burnout = numbers[1];
@@ -77,6 +72,6 @@ static int	set_config(t_config *config, long *numbers, t_scheduler scheduler)
 	config->tm_refactor = numbers[4];
 	config->nb_compiles_required = numbers[5];
 	config->dongle_cooldown = numbers[6];
-	config->scheduler = scheduler;
+	config->edf = (strcmp(scheduler, "edf") == 0);
 	return (1);
 }
