@@ -6,7 +6,7 @@
 /*   By: ridias <ridias@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/25 09:59:22 by ridias            #+#    #+#             */
-/*   Updated: 2026/12/03 12:13:58 by ridias           ###   ########.fr       */
+/*   Updated: 2026/12/03 13:39:49 by ridias           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -133,7 +133,7 @@ int print_to_stderr(const char *msg);
 int parse_arguments(char **argv, t_config *configs);
 
 // Codexion main function
-int codexion(long int argc, char **arguments);
+int codexion(t_codex *cdx);
 
 // Monitoring Threads
 void *mont_thr_fn(void *arg);
