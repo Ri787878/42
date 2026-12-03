@@ -51,3 +51,16 @@ The Valgrind target requires `valgrind` to be installed.
 	-
 	-
 	-
+
+
+For this project, the README.md must also include:
+• A “Blocking cases handled” section describing all the concurrency issues ad-
+dressed in your solution (e.g., deadlock prevention and Coffman’s conditions, star-
+vation prevention, cooldown handling, precise burnout detection, and log serializa-
+tion).
+• A “Thread synchronization mechanisms” section explaining the specific thread-
+ing primitives used in your implementation (pthread_mutex_t, pthread_cond_t,
+custom event implementation) and how they coordinate access to shared resources
+(dongles, logging, monitor state). Include examples of how race conditions are
+prevented and how thread-safe communication is achieved between coders and the
+monitor.
